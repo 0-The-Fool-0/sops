@@ -13,16 +13,33 @@
 <p th:if="${loadError}" class="notice error" th:text="${loadError}"></p>
 <section>
   <h2>Прикладной сервис</h2>
-  <p>Каталог и учебная оплата подключаются после проверки контрактов общих сервисов.</p>
   <p><a th:href="${registryUrl}" target="_blank" rel="noreferrer">Регистр сервисов</a> · <a th:href="${paymentUrl}" target="_blank" rel="noreferrer">Сервис оплаты</a></p>
   <form class="inline" method="post" action="/integration/registry"><button type="submit">Загрузить каталог</button></form>
-  <form class="inline" method="post" action="/integration/payment">
-    <select name="method"><option>createTender</option><option>updateTender</option></select>
-    <input name="organization" placeholder="Организация" required><input name="from" type="datetime-local" required><input name="to" type="datetime-local" required>
+  <p th:if="${catalogError}" class="notice error" th:text="${catalogError}"></p>
+  <div th:if="${catalogServices != null}">
+    <p th:if="${#arrays.isEmpty(catalogServices)}">В регистре пока нет сервисов.</p>
+    <details th:each="entry : ${catalogServices}">
+      <summary th:text="${entry.name}"></summary>
+      <p><code th:text="${entry.baseUrl}"></code> <span th:text="${entry.description}"></span></p>
+      <div th:each="m : ${entry.methods}">
+        <strong th:text="${m.name}"></strong> <code th:text="|${m.httpMethod} ${m.path}|"></code>
+        <span th:text="|Цена: ${m.price}|"></span>
+        <p th:if="${m.description}" th:text="${m.description}"></p>
+        <ul><li th:each="arg : ${m.parameters}">
+          <code th:text="${arg.name}"></code>
+          <span th:text="|${arg.type}, ${arg.location}, ${arg.required ? 'обязательный' : 'необязательный'}|"></span>
+        </li></ul>
+      </div>
+    </details>
+  </div>
+  <h3>Учебная оплата метода</h3>
+  <form method="post" action="/integration/payment">
+    <label>Метод <select name="method"><option>createTender</option><option>updateTender</option></select></label>
+    <label>Фирма <input name="organization" placeholder="Как в поле «Организатор»" required></label>
+    <label>С <input name="from" type="date" required></label>
+    <label>По <input name="to" type="date" required></label>
     <button type="submit">Оплатить метод</button>
   </form>
-  <p th:if="${tokenMethod != null}"><small>В сессии сохранён токен метода <span th:text="${tokenMethod}"></span>.</small></p>
-  <p><small>В текущем варианте кнопки сообщают о недоступности контракта и не отправляют запросы оплаты или регистрации.</small></p>
 </section>
 <section>
   <h2>Список тендеров</h2>
