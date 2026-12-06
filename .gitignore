@@ -1,0 +1,17 @@
+.agents/
+.aws/
+.codex/
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+target/
+bin/
+obj/
+.vs/
+*.user
+*.suo
+lab3/tender-service/data/
+*.mv.db
+*.trace.db

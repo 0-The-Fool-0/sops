@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net481</TargetFramework>
+    <OutputType>Library</OutputType>
+    <LangVersion>7.3</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.ServiceModel" />
+    <Reference Include="System.ServiceModel.Web" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Web" />
+    <PackageReference Include="Npgsql" Version="8.0.7" />
+    <Content Include="RosterService.svc" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Web.config" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

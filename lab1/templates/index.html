@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roster</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <main class="container">
+        <h1>Таблица Roster</h1>
+
+        <section class="filters">
+            <label>
+                Позиция
+                <select id="position">
+                    <option value="">Все позиции</option>
+                </select>
+            </label>
+
+            <label>
+                Год рождения от
+                <input
+                    id="from"
+                    type="number"
+                    min="1800"
+                    max="2100"
+                    placeholder="например, 1990"
+                >
+            </label>
+
+            <label>
+                Год рождения до
+                <input
+                    id="to"
+                    type="number"
+                    min="1800"
+                    max="2100"
+                    placeholder="например, 2000"
+                >
+            </label>
+
+            <button id="show" type="button">Показать</button>
+        </section>
+
+        <p id="message"></p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Номер</th>
+                        <th>Имя</th>
+                        <th>Фамилия</th>
+                        <th>Позиция</th>
+                        <th>Год рождения</th>
+                        <th>Вес</th>
+                        <th>Рост</th>
+                        <th>Город рождения</th>
+                        <th>Штат / регион</th>
+                        <th>Действие</th>
+                    </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <dialog id="editDialog">
+        <form id="editForm">
+            <h2>Редактирование записи</h2>
+
+            <p id="editPlayer"></p>
+
+            <label>
+                Год рождения
+                <input
+                    id="editYear"
+                    type="number"
+                    min="1800"
+                    max="2100"
+                    required
+                >
+            </label>
+
+            <label>
+                Город рождения
+                <input
+                    id="editCity"
+                    type="text"
+                    required
+                >
+            </label>
+
+            <label>
+                Штат / регион рождения
+                <input
+                    id="editState"
+                    type="text"
+                    required
+                >
+            </label>
+
+            <div class="dialog-buttons">
+                <button id="cancel" type="button">Отмена</button>
+                <button type="submit">Сохранить</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

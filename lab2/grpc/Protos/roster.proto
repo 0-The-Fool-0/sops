@@ -1,0 +1,35 @@
+syntax = "proto3";
+option csharp_namespace = "RosterGrpc";
+package roster;
+
+service Roster {
+  rpc GetPositions (Empty) returns (PositionList);
+  rpc GetRoster (RosterQuery) returns (PlayerList);
+  rpc UpdatePlayer (UpdateRequest) returns (Player);
+}
+
+message Empty {}
+message PositionList { repeated string positions = 1; }
+message RosterQuery { string position = 1; int32 from_year = 2; int32 to_year = 3; }
+message UpdateRequest {
+  string player_id = 1;
+  int32 birth_year = 2;
+  string birth_city = 3;
+  string birth_state = 4;
+  string position = 5;
+  int32 from_year = 6;
+  int32 to_year = 7;
+}
+message PlayerList { repeated Player players = 1; }
+message Player {
+  string player_id = 1;
+  int32 jersey = 2;
+  string first_name = 3;
+  string last_name = 4;
+  string position = 5;
+  string birthday = 6;
+  int32 weight = 7;
+  int32 height = 8;
+  string birth_city = 9;
+  string birth_state = 10;
+}
