@@ -21,18 +21,24 @@ cd lab3/tender-service && java -jar target/tender-service-1.0.0.jar
 cd lab3/tender-web && java -jar target/tender-web-1.0.0.jar
 ```
 
-Откройте <http://localhost:8080>. По умолчанию веб-клиент обращается к прикладному сервису на порту 8081. База находится в `lab3/tender-service/data/`. Для живого показа предоставьте прикладному сервису доступный извне HTTPS-адрес, укажите его в `baseUrl` регистра и в переменной `TENDER_SERVICE_URL` локального веб-клиента перед запуском. Каждый процесс принимает свой `PORT`. Адреса общих сервисов по умолчанию уже настроены в [application.properties](tender-web/src/main/resources/application.properties) и переопределяются через `SERVICE_REGISTRY_URL` и `PAYMENT_SERVICE_URL`.
+Откройте <http://localhost:8080>. По умолчанию веб-клиент обращается к прикладному сервису на порту 8081. База находится в `lab3/tender-service/data/`. Каждый процесс принимает свой `PORT`. Адреса общих сервисов по умолчанию уже настроены в [application.properties](tender-web/src/main/resources/application.properties) и переопределяются через `SERVICE_REGISTRY_URL` и `PAYMENT_SERVICE_URL`.
 
-Для публикации на Render создайте Web Service из этого репозитория. Выберите Docker и задайте Root Directory `lab3/tender-service`. Порт приложение получает из `PORT`. После запуска откройте `/api/tenders` по выданному HTTPS-адресу. На бесплатном экземпляре файловая H2 теряет тендеры и подтверждения при перезапуске, переходе в спящий режим или повторном развёртывании. [Условия бесплатных экземпляров Render](https://render.com/docs/free)
+Для показа с опубликованным `tender-service` запустите только веб-клиент из корня репозитория:
+
+```sh
+TENDER_SERVICE_URL=https://tender-service-0iux.onrender.com java -jar lab3/tender-web/target/tender-web-1.0.0.jar
+```
+
+В Render сервис использует Docker с Root Directory `lab3/tender-service` и получает порт из `PORT`. Публичный REST API возвращает список тендеров по адресу <https://tender-service-0iux.onrender.com/api/tenders>. На бесплатном экземпляре файловая H2 теряет тендеры и подтверждения при перезапуске, переходе в спящий режим или повторном развёртывании. [Условия бесплатных экземпляров Render](https://render.com/docs/free)
 
 ## Однократная регистрация вручную
 
-Откройте каталог и проверьте, зарегистрирован ли уже `TenderService`. Если запись отсутствует, откройте в Swagger операцию `POST /api/services`, нажмите **Try it out** и вставьте JSON ниже. Замените `https://tender.example.org` на публичный адрес своего сервиса. Цены 10 и 5 — пример в учебных единицах. Выполните запрос один раз. По спецификации ожидается HTTP 200 с карточкой сервиса. Схема авторизации для этой операции в OpenAPI не объявлена. Если сервер вернёт 401/403, запросите доступ у владельца регистра. [Swagger UI](https://service-registry-1fcp.onrender.com/swagger) · [OpenAPI](https://service-registry-1fcp.onrender.com/v3/api-docs)
+Откройте каталог и проверьте, зарегистрирован ли уже `TenderService`. Если запись отсутствует, откройте в Swagger операцию `POST /api/services`, нажмите **Try it out** и вставьте JSON ниже. Цены 10 и 5 — пример в учебных единицах. Выполните запрос один раз. По спецификации ожидается HTTP 200 с карточкой сервиса. Схема авторизации для этой операции в OpenAPI не объявлена. Если сервер вернёт 401/403, запросите доступ у владельца регистра. [Swagger UI](https://service-registry-1fcp.onrender.com/swagger) · [OpenAPI](https://service-registry-1fcp.onrender.com/v3/api-docs)
 
 ```json
 {
   "name": "TenderService",
-  "baseUrl": "https://tender.example.org",
+  "baseUrl": "https://tender-service-0iux.onrender.com",
   "description": "Проведение торгов (тендеров)",
   "methods": [
     {
