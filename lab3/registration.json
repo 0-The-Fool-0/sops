@@ -1,0 +1,30 @@
+{
+  "name": "TenderService",
+  "baseUrl": "https://tender-service-0iux.onrender.com",
+  "description": "Проведение торгов (тендеров)",
+  "methods": [
+    {
+      "name": "createTender", "httpMethod": "POST", "path": "/api/tenders",
+      "paid": true, "price": 10,
+      "parameters": [
+        {"name":"X-Payment-Token","type":"string","location":"header","required":true},
+        {"name":"title","type":"string","location":"body","required":true},
+        {"name":"organizer","type":"string","location":"body","required":true},
+        {"name":"submissionDeadline","type":"date","location":"body","required":false},
+        {"name":"status","type":"string","location":"body","required":true}
+      ]
+    },
+    {
+      "name": "updateTender", "httpMethod": "PUT", "path": "/api/tenders/{id}",
+      "paid": true, "price": 5,
+      "parameters": [
+        {"name":"id","type":"integer","location":"path","required":true},
+        {"name":"X-Payment-Token","type":"string","location":"header","required":true},
+        {"name":"title","type":"string","location":"body","required":true},
+        {"name":"organizer","type":"string","location":"body","required":true},
+        {"name":"submissionDeadline","type":"date","location":"body","required":false},
+        {"name":"status","type":"string","location":"body","required":true}
+      ]
+    }
+  ]
+}

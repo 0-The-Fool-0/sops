@@ -1,89 +1,75 @@
 # Лабораторная № 3. Проведение торгов (тендеров)
 
-`tender-web` показывает общий каталог и покупает доступ к методам `TenderService` по отдельности. `tender-service` сверяет токен с подтверждением в файловой H2. Пока контракт доверенного уведомления не получен, новые покупки не дают доступа к созданию и изменению тендеров.
+Браузер работает с таблицей в `tender-web`. Веб-клиент читает каталог общего регистра и вызывает сервис учебной оплаты. Тендеры и подтверждённые разрешения хранит `tender-service` в файловой H2. Просмотр и удаление бесплатны. Для создания и изменения нужны отдельные действующие разрешения.
 
-## Сборка и запуск
+## Запуск
 
-Понадобятся JDK 17 и Maven. Из корня репозитория соберите оба приложения с существующими тестами:
+Из корня репозитория соберите оба приложения с JDK 17 и Maven.
 
 ```sh
 mvn -f lab3/tender-service/pom.xml package
 mvn -f lab3/tender-web/pom.xml package
 ```
 
-Запустите приложения в двух терминалах из корня репозитория:
+Для оплаты задайте **одинаковый** `PAYMENT_CONFIRMATION_SECRET` в окружении обоих приложений. Один раз сгенерируйте случайное значение командой `openssl rand -hex 32` и сохраните его в настройках окружения. При работе с Render задайте тот же секрет в Environment опубликованного `tender-service` и в терминале веб-клиента. Для локального запуска обоих приложений можно экспортировать значение в родительской оболочке перед запуском процессов.
+
+| Настройка | Где задавать | Назначение |
+|---|---|---|
+| `PAYMENT_CONFIRMATION_SECRET` | Оба приложения | Серверный ключ длиной от 32 символов для подтверждения результата покупки |
+| `TENDER_SERVICE_URL` | Веб-клиент | Адрес API. По умолчанию `http://localhost:8081`. Для оплаты через Render используйте тот же экземпляр, что указан в карточке регистра |
+| `SERVICE_REGISTRY_URL` | Веб-клиент | По умолчанию `https://service-registry-1fcp.onrender.com` |
+| `PAYMENT_SERVICE_URL` | Веб-клиент | По умолчанию `https://payment-service-arvz.onrender.com` |
+| `PAYMENT_ZONE` | Прикладной сервис | Часовой пояс для дат оплаты без смещения, по умолчанию `UTC`. Он должен соответствовать поясу сервиса оплаты |
+| `PORT` | Каждое приложение | По умолчанию 8080 у клиента, 8081 у API |
+
+Из корня репозитория в первом терминале запустите API. При запуске из указанной папки БД создаётся в `lab3/tender-service/data/`.
 
 ```sh
 cd lab3/tender-service && java -jar target/tender-service-1.0.0.jar
 ```
 
+Во втором терминале из корня запустите клиент и откройте <http://localhost:8080>.
+
 ```sh
-cd lab3/tender-web && java -jar target/tender-web-1.0.0.jar
+java -jar lab3/tender-web/target/tender-web-1.0.0.jar
 ```
 
-Откройте <http://localhost:8080>. По умолчанию веб-клиент обращается к прикладному сервису на порту 8081. База находится в `lab3/tender-service/data/`. Каждый процесс принимает свой `PORT`. Адреса общих сервисов по умолчанию уже настроены в [application.properties](tender-web/src/main/resources/application.properties) и переопределяются через `SERVICE_REGISTRY_URL` и `PAYMENT_SERVICE_URL`.
-
-Для показа с опубликованным `tender-service` запустите только веб-клиент из корня репозитория:
+Для показа с общими сервисами на Render опубликуйте актуальную сборку API по адресу из карточки регистра и запустите веб-клиент с этим адресом. Браузер и веб-клиент могут оставаться на локальном компьютере.
 
 ```sh
 TENDER_SERVICE_URL=https://tender-service-0iux.onrender.com java -jar lab3/tender-web/target/tender-web-1.0.0.jar
 ```
 
-В Render сервис использует Docker с Root Directory `lab3/tender-service` и получает порт из `PORT`. Публичный REST API возвращает список тендеров по адресу <https://tender-service-0iux.onrender.com/api/tenders>. На бесплатном экземпляре файловая H2 теряет тендеры и подтверждения при перезапуске, переходе в спящий режим или повторном развёртывании. [Условия бесплатных экземпляров Render](https://render.com/docs/free)
+Для Render подготовлен Dockerfile в `lab3/tender-service`. Для сохранения H2 между развёртываниями задайте `DATABASE_URL` с путём на постоянном диске. Оплата использует HTTPS для удалённых адресов и допускает HTTP на localhost.
 
-## Однократная регистрация вручную
+## Однократная регистрация
 
-Сервис зарегистрирован однократно. На `POST /api/services` регистр ответил `201 Created` и присвоил карточке ID 14. Стоимость создания — 10 учебных единиц, изменения — 5. Для защиты достаточно открыть существующую карточку. [TenderService в регистре](https://service-registry-1fcp.onrender.com/api/services/TenderService)
+Для проекта ранее была создана [карточка TenderService](https://service-registry-1fcp.onrender.com/api/services/TenderService). Проверьте её `baseUrl` и два метода. Если карточка отсутствует, укажите публичный адрес API в [registration.json](registration.json) и выполните из корня репозитория:
 
-Ниже приведено отправленное тело запроса. Если каталог будет сброшен, сначала проверьте отсутствие карточки, затем один раз выполните `POST /api/services` с этим JSON через **Try it out**. [Swagger UI](https://service-registry-1fcp.onrender.com/swagger)
-
-```json
-{
-  "name": "TenderService",
-  "baseUrl": "https://tender-service-0iux.onrender.com",
-  "description": "Проведение торгов (тендеров)",
-  "methods": [
-    {
-      "name": "createTender", "httpMethod": "POST", "path": "/api/tenders",
-      "paid": true, "price": 10,
-      "parameters": [
-        {"name":"X-Payment-Token","type":"string","location":"header","required":true},
-        {"name":"title","type":"string","location":"body","required":true},
-        {"name":"organizer","type":"string","location":"body","required":true},
-        {"name":"submissionDeadline","type":"date","location":"body","required":false},
-        {"name":"status","type":"string","location":"body","required":true}
-      ]
-    },
-    {
-      "name": "updateTender", "httpMethod": "PUT", "path": "/api/tenders/{id}",
-      "paid": true, "price": 5,
-      "parameters": [
-        {"name":"id","type":"integer","location":"path","required":true},
-        {"name":"X-Payment-Token","type":"string","location":"header","required":true},
-        {"name":"title","type":"string","location":"body","required":true},
-        {"name":"organizer","type":"string","location":"body","required":true},
-        {"name":"submissionDeadline","type":"date","location":"body","required":false},
-        {"name":"status","type":"string","location":"body","required":true}
-      ]
-    }
-  ]
-}
+```sh
+curl --fail-with-body -H 'Content-Type: application/json' \
+  --data-binary @lab3/registration.json https://service-registry-1fcp.onrender.com/api/services
 ```
 
-## Оплата и подтверждение
+Регистр отвечает `201` при создании и `409`, если такое имя уже занято. Каталог доступен по `GET /api/services`. Служебные обработчики подтверждения в карточку не включаются. [Контракт регистра](https://github.com/cin-tie/service-registry/blob/eeaab7bf0d8550a2e28254a0506524239c9e3a2b/src/main/java/by/lab/registry/api/RegistryController.java)
 
-Кнопка «Оплатить метод» вызывает `POST /api/payment/pay`. Фирма должна совпадать с полем «Организатор». Время в запросе задаётся от `T00:00:00` первого дня до `T23:59:59` последнего дня без смещения. Штатная страница оплаты проверяет HTTP-успех и поле JSON `success`, затем читает `token`. Веб-клиент сохраняет непустой токен только при HTTP 2xx и `success: true`. Ключ в серверной сессии включает фирму, сервис и метод. [Страница оплаты](https://payment-service-arvz.onrender.com/)
+## Как подтверждается покупка
 
-**Как приходит уведомление.** PaymentService берёт `baseUrl` из карточки сервиса и отправляет `POST {baseUrl}/internal/payment-token`, `Content-Type: application/json`. Тело содержит `token`, `methodName`, `validFrom`, `validTo`. Даты имеют тип `LocalDateTime` без смещения. Отправитель считает успешным любой ответ 2xx. В уведомлении отсутствуют фирма и подпись. [Отправитель](https://github.com/tatttti/payment-service/blob/2493bac5317835673797bc7d3a9a67b67ec6d612/src/main/java/by/lab/payment_service/service/RegistryClient.java) · [Формат уведомления](https://github.com/tatttti/payment-service/blob/2493bac5317835673797bc7d3a9a67b67ec6d612/src/main/java/by/lab/payment_service/dto/PaymentDtos.java)
+1. Веб-клиент отправляет `POST /api/payment/pay` с полями `firmId`, `serviceName`, `methodName`, `dateFrom` и `dateTo`. Период начинается в 00:00:00 первого дня и заканчивается в 23:59:59 последнего.
+2. Сервис оплаты запрашивает у регистра метод и адрес сервиса. Затем он отправляет на `{baseUrl}/internal/payment-token` токен, метод и период. Прикладной сервис сохраняет отпечаток уведомления и отвечает `204`.
+3. После успешной доставки сервис оплаты возвращает веб-клиенту HTTP 200, `success: true`, токен и период. Веб-клиент передаёт результат с именем фирмы по защищённому серверным ключом маршруту `/internal/payment-receipt`. При совпадении с уведомлением прикладной сервис сохраняет разрешение. Повторное подтверждение тех же данных допустимо.
+4. При создании или редактировании веб-клиент выбирает токен из серверной сессии по фирме и методу и передаёт его в `X-Payment-Token`. API проверяет подтверждение, организатора, метод и время. Без действующего разрешения возвращается `403`.
 
-**Почему приём отключён.** Отправка выполняется внутри транзакции покупки. При ошибке доставки сервис возвращает клиенту `success: false` и токен, а транзакция всё равно сохраняет запись. Последующий `GET /api/payment/check?token=…` может вернуть эту запись с HTTP 200. В ней нет признака успешной доставки. Для включения приёма нужен согласованный с владельцем оплаты способ проверки, например подпись уведомления, которая охватывает токен, фирму, сервис, метод и период с явным часовым поясом. [Транзакция покупки](https://github.com/tatttti/payment-service/blob/2493bac5317835673797bc7d3a9a67b67ec6d612/src/main/java/by/lab/payment_service/service/PaymentService.java) · [Обработчик проверки](https://github.com/tatttti/payment-service/blob/2493bac5317835673797bc7d3a9a67b67ec6d612/src/main/java/by/lab/payment_service/api/PaymentController.java)
+Сопоставление двух сообщений требуется потому, что callback не содержит фирмы или подписи. Отдельное уведомление не выдаёт доступа. При ошибке доставки сервис оплаты возвращает HTTP 400, даже если запись об оплате сохранилась. [Код покупки](https://github.com/tatttti/payment-service/blob/2493bac5317835673797bc7d3a9a67b67ec6d612/src/main/java/by/lab/payment_service/service/PaymentService.java)
 
-## Сценарий защиты
+## Показ на защите
 
-1. В новой сессии браузера нажмите «Загрузить каталог», раскройте сервис и покажите методы и аргументы.
-2. Заполните «Новый тендер» и нажмите «Добавить». Без токена прикладной сервис вернёт 403.
-3. После подключения доверенного callback оплатите `createTender` на период, включающий сегодняшний день. Используйте ту же фирму. Дождитесь отдельного подтверждения в `tender-service` и добавьте тендер.
-4. Измените название в таблице и нажмите «Сохранить». При доступе только на создание ожидается 403.
-5. Отдельно оплатите `updateTender`, дождитесь подтверждения и сохраните изменение. Удалите строку без оплаты.
+1. В новой сессии откройте каталог, раскройте `TenderService` и покажите два метода с аргументами.
+2. Заполните новый тендер. Первая попытка добавить запись должна дать отказ.
+3. Оплатите `createTender` на период, включающий сегодняшний день. В поле «Организатор» введите ту же фирму и добавьте запись.
+4. Измените название в строке и нажмите «Сохранить». Пока оплачен только метод создания, изменение будет отклонено.
+5. Оплатите `updateTender` для той же фирмы, сохраните изменение, обновите таблицу и удалите строку.
 
-Первые два шага доступны сейчас. Локальный интеграционный тест проверяет шаги создания, изменения и удаления с подтверждениями, записанными через `ConfirmedPaymentRecorder`. Для проверки полной цепочки на Render нужны реальная доставка уведомления и успешные вызовы обоих платных методов.
+Автоматические проверки запускаются командой `mvn -f lab3/tender-service/pom.xml test`. Они охватывают ограничения токена по методу, организации и времени, HTTP-подтверждение покупки и CRUD. [Конспект для защиты](THEORY.md)
+
+12 декабря 2026 года оба приложения собраны на JDK 17, прошли все 6 тестов. Сценарий защиты также прошёл через HTTP-формы на локальном стенде из четырёх процессов. Для регистра и оплаты использовался Java-код из указанных выше ревизий с H2 и зависимостями Spring Boot 3.5.7. После перезапуска прикладного сервиса сохранились и тендер, и разрешение на изменение. Покупка через опубликованные экземпляры Render в эту проверку не входила.

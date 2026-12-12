@@ -16,5 +16,9 @@ public class PaymentGrantEntity {
         this.token=token; this.methodName=methodName; this.organization=organization; this.validFrom=validFrom; this.validTo=validTo;
     }
     public boolean permits(String method, String requestedOrganization, Instant now) { return methodName.equals(method) && organization.equals(requestedOrganization) && !now.isBefore(validFrom) && !now.isAfter(validTo); }
+    boolean matches(String method, String firm, Instant from, Instant to) {
+        return methodName.equals(method) && organization.equals(firm)
+                && validFrom.equals(from) && validTo.equals(to);
+    }
     public String getToken(){return token;}
 }
