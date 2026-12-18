@@ -1,0 +1,108 @@
+#VRML_SIM R2027a utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2027a/projects/objects/floors/protos/RectangleArena.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2027a/projects/robots/gctronic/e-puck/protos/E-puck.proto"
+
+WorldInfo {
+  basicTimeStep 32
+}
+Viewpoint {
+  orientation 0.339 0.339 0.878 1.831
+  position 0 -0.97 1.23
+}
+Background {
+  skyColor [ 0.7 0.8 0.9 ]
+}
+DirectionalLight {
+  direction 0.3 0.5 -1
+  ambientIntensity 1
+}
+RectangleArena {
+  floorSize 1.2 0.9
+  floorAppearance PBRAppearance { baseColor 0.75 0.75 0.75 metalness 0 }
+  wallAppearance PBRAppearance { baseColor 0.4 0.4 0.4 metalness 0 }
+}
+E-puck {
+  controller "HouseFinder"
+  controllerArgs [ "file" ]
+  window "<none>"
+  camera_width 256
+  camera_height 192
+  camera_fieldOfView 1.2
+}
+DEF HouseA Solid {
+  translation 0.36 0 0.06
+  name "House A"
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 1 0 0
+        baseColorMap ImageTexture {
+          url [ "textures/1.png" ]
+          filtering 0
+        }
+        metalness 0
+        roughness 1
+      }
+      geometry DEF BoxA Box { size 0.12 0.12 0.12 }
+    }
+  ]
+  boundingObject USE BoxA
+}
+DEF HouseB Solid {
+  translation 0 0.32 0.06
+  name "House B"
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 1 0 0
+        baseColorMap ImageTexture {
+          url [ "textures/2.png" ]
+          filtering 0
+        }
+        metalness 0
+        roughness 1
+      }
+      geometry DEF BoxB Box { size 0.12 0.12 0.12 }
+    }
+  ]
+  boundingObject USE BoxB
+}
+DEF HouseC Solid {
+  translation -0.4 0.08 0.06
+  name "House C"
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 0 1
+        baseColorMap ImageTexture {
+          url [ "textures/2.png" ]
+          filtering 0
+        }
+        metalness 0
+        roughness 1
+      }
+      geometry DEF BoxC Box { size 0.12 0.12 0.12 }
+    }
+  ]
+  boundingObject USE BoxC
+}
+DEF HouseD Solid {
+  translation -0.08 -0.31 0.06
+  name "House D"
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 1 0
+        baseColorMap ImageTexture {
+          url [ "textures/3.png" ]
+          filtering 0
+        }
+        metalness 0
+        roughness 1
+      }
+      geometry DEF BoxD Box { size 0.12 0.12 0.12 }
+    }
+  ]
+  boundingObject USE BoxD
+}

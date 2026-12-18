@@ -1,0 +1,3 @@
+CREATE DATABASE catalogdb;
+CREATE DATABASE identitydb;
+CREATE DATABASE orderingdb;

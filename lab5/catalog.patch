@@ -1,0 +1,60 @@
+--- a/src/Catalog.API/Apis/CatalogApi.cs
++++ b/src/Catalog.API/Apis/CatalogApi.cs
+@@ -26,6 +26,26 @@
+         api.MapGet("/catalogbrands", async (CatalogContext context) => await context.CatalogBrands.OrderBy(x => x.Brand).ToListAsync());
+ 
+         // Routes for modifying catalog items.
++        api.MapPost("/catalogbrands", async Task<IResult> (CatalogBrand input, CatalogContext db) =>
++        {
++            var name = input.Brand?.Trim();
++            if (string.IsNullOrEmpty(name) || name.Length > 100) return Results.BadRequest();
++            if (await db.CatalogBrands.AnyAsync(b => b.Brand.ToLower() == name.ToLower())) return Results.Conflict();
++            var entry = new CatalogBrand { Brand = name };
++            db.CatalogBrands.Add(entry);
++            await db.SaveChangesAsync();
++            return Results.Created("/api/catalog/catalogbrands", entry);
++        });
++        api.MapPost("/catalogtypes", async Task<IResult> (CatalogType input, CatalogContext db) =>
++        {
++            var name = input.Type?.Trim();
++            if (string.IsNullOrEmpty(name) || name.Length > 100) return Results.BadRequest();
++            if (await db.CatalogTypes.AnyAsync(b => b.Type.ToLower() == name.ToLower())) return Results.Conflict();
++            var entry = new CatalogType { Type = name };
++            db.CatalogTypes.Add(entry);
++            await db.SaveChangesAsync();
++            return Results.Created("/api/catalog/catalogtypes", entry);
++        });
+         api.MapPut("/items", UpdateItem);
+         api.MapPost("/items", CreateItem);
+         api.MapDelete("/items/{id:int}", DeleteItemById);
+@@ -255,10 +275,16 @@
+         return TypedResults.Created($"/api/catalog/items/{productToUpdate.Id}");
+     }
+ 
+-    public static async Task<Created> CreateItem(
++    public static async Task<IResult> CreateItem(
+         [AsParameters] CatalogServices services,
+         CatalogItem product)
+     {
++        if (string.IsNullOrWhiteSpace(product.Name) || product.Name.Length > 50 ||
++            product.Price <= 0 || product.AvailableStock < 0 ||
++            !await services.Context.CatalogBrands.AnyAsync(b => b.Id == product.CatalogBrandId) ||
++            !await services.Context.CatalogTypes.AnyAsync(t => t.Id == product.CatalogTypeId))
++            return Results.BadRequest();
++
+         var item = new CatalogItem
+         {
+             Id = product.Id,
+--- a/src/Catalog.API/Infrastructure/CatalogContextSeed.cs
++++ b/src/Catalog.API/Infrastructure/CatalogContextSeed.cs
+@@ -68,6 +68,10 @@
+             await context.CatalogItems.AddRangeAsync(catalogItems);
+             logger.LogInformation("Seeded catalog with {NumItems} items", context.CatalogItems.Count());
+             await context.SaveChangesAsync();
++            // Explicit seed IDs do not advance the PostgreSQL identity sequence.
++            await context.Database.ExecuteSqlRawAsync("""
++                SELECT setval(pg_get_serial_sequence('"Catalog"', 'Id'), MAX("Id")) FROM "Catalog"
++                """);
+         }
+     }
+ 

@@ -22,8 +22,8 @@ public sealed class RosterGrpcService : Roster.RosterBase
         var credentials = uri.UserInfo.Split(':', 2);
         return new NpgsqlConnectionStringBuilder
         {
-            Host = uri.Host, Port = uri.IsDefaultPort ? 5432 : uri.Port,
-            Database = uri.AbsolutePath.Trim('/'), Username = Uri.UnescapeDataString(credentials[0]),
+            Host = uri.Host, Port = uri.Port < 0 ? 5432 : uri.Port,
+            Database = Uri.UnescapeDataString(uri.AbsolutePath.Trim('/')), Username = Uri.UnescapeDataString(credentials[0]),
             Password = credentials.Length > 1 ? Uri.UnescapeDataString(credentials[1]) : "",
             SslMode = SslMode.Require
         }.ConnectionString;
@@ -79,7 +79,7 @@ public sealed class RosterGrpcService : Roster.RosterBase
         if (!Matches(updated, request)) throw new RpcException(new Status(StatusCode.FailedPrecondition, "После изменения запись не соответствует фильтру"));
         await using (var cmd = new NpgsqlCommand("UPDATE roster SET birthday=@birthday, birthcity=@city, birthstate=@state WHERE playerid=@id", db, tx))
         {
-            cmd.Parameters.AddWithValue("birthday", updated.Birthday.Date); cmd.Parameters.AddWithValue("city", updated.BirthCity);
+            cmd.Parameters.Add("birthday", NpgsqlTypes.NpgsqlDbType.Date).Value = updated.Birthday.Date; cmd.Parameters.AddWithValue("city", updated.BirthCity);
             cmd.Parameters.AddWithValue("state", updated.BirthState); cmd.Parameters.AddWithValue("id", updated.PlayerId);
             await cmd.ExecuteNonQueryAsync(context.CancellationToken);
         }

@@ -1,0 +1,74 @@
+@page
+@model IndexModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Управление каталогом · eShop</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><nav><strong>eShop <small> / Администрирование</small></strong>
+<a href="http://localhost:15100/" target="_blank" rel="noopener">Открыть магазин ↗</a></nav></header>
+<main>
+<h1>Каталог товаров</h1>
+<div asp-validation-summary="All" class="error"></div>
+@if (Model.Notice != null)
+{
+    <p role="status">@Model.Notice
+    @if (Model.ProductId is int id)
+    {
+        <a href="http://localhost:15100/item/@id" target="_blank" rel="noopener">Открыть товар ↗</a>
+    }
+    </p>
+}
+@if (Model.Online)
+{
+<div class="layout">
+<aside>
+@foreach (var entry in new[] { ("brand", "Бренды", "Новый бренд", Model.Brands.Length), ("type", "Типы товаров", "Новый тип", Model.Types.Length) })
+{
+    <form method="post">
+        <h2>@entry.Item2 <small>@entry.Item4</small></h2>
+        <input type="hidden" name="operation" value="@entry.Item1">
+        <input type="hidden" name="BrandId" value="@Model.BrandId">
+        <input type="hidden" name="TypeId" value="@Model.TypeId">
+        <label>@entry.Item3<input name="name" required maxlength="100" autocomplete="off"></label>
+        <button>Добавить @(entry.Item1 == "brand" ? "бренд" : "тип")</button>
+    </form>
+}
+</aside>
+<form method="post" class="item">
+    <h2>Новый товар</h2>
+    <input type="hidden" name="operation" value="item">
+    <label>Название<input name="name" maxlength="50" required></label>
+    <div class="pair">
+        <label>Бренд<select asp-for="BrandId" required>
+            <option value="">Выберите бренд</option>
+            @foreach (var b in Model.Brands) { <option value="@b.Id">@b.Brand</option> }
+        </select></label>
+        <label>Тип товара<select asp-for="TypeId" required>
+            <option value="">Выберите тип</option>
+            @foreach (var t in Model.Types) { <option value="@t.Id">@t.Type</option> }
+        </select></label>
+    </div>
+    <label>Описание<textarea name="description" rows="2" maxlength="1500"></textarea></label>
+    <div class="pair">
+        <label>Цена, $<input type="number" min="0.01" max="999999" step="0.01" name="price" required></label>
+        <label>На складе, шт.<input type="number" min="1" max="100000" name="stock" value="10" required></label>
+    </div>
+    <fieldset><legend>Фото из каталога</legend>
+    @foreach (var pair in Model.Photos)
+    {
+        <label><input type="radio" name="photo" value="@pair.Key" checked="@(pair.Key == 4)">
+        <img src="http://localhost:15102/api/catalog/items/@pair.Key/pic?api-version=1.0" alt="">@pair.Value</label>
+    }
+    </fieldset>
+    <button>Добавить товар</button>
+</form>
+</div>
+}
+</main>
+</body></html>

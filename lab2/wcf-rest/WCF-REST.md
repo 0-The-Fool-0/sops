@@ -23,4 +23,6 @@ const players = await response.json();
 
 В REST-клиенте роль клиентского адаптера выполняют `fetch` + JSON сериализация. Его сгенерированного класса нет; пример выше вызывает метод напрямую. Это и есть существенное отличие от SOAP-прокси: клиент сам задаёт HTTP method, URI и JSON body.
 
-Для возможности получить артефакты в этом проекте добавлен дополнительный SOAP endpoint по адресу `/RosterService.svc/soap`; metadata publishing включён. Откройте `/RosterService.svc?wsdl` в Windows/IIS и сохраните ответ, затем выполните `svcutil.exe http://localhost/RosterService.svc?wsdl /out:RosterServiceProxy.cs`. Полученный WSDL описывает только SOAP binding на `/soap`, не REST URI templates. При анализе это ограничение нужно прямо отметить.
+## Метаданные SOAP
+
+В проекте есть дополнительная конечная точка SOAP. На консольном стенде откройте [живой WSDL](http://localhost:8092/RosterService.svc?wsdl). [Сохранённый WSDL](../soap/Roster.wsdl) экспортирован через WsdlExporter из контракта IRosterService и BasicHttpBinding с включёнными схемами XSD. По нему создан [прокси](../soap/RosterProxy.cs) инструментом dotnet-svcutil 8.0.0. Адрес соответствует консольному хосту. [Разбор разделов и кода](../THEORY.md).

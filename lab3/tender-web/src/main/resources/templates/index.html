@@ -17,7 +17,13 @@
   <form class="inline" method="post" action="/integration/registry"><button type="submit">Загрузить каталог</button></form>
   <p th:if="${catalogError}" class="notice error" th:text="${catalogError}"></p>
   <div th:if="${catalogServices != null}">
-    <p th:if="${#arrays.isEmpty(catalogServices)}">В регистре пока нет сервисов.</p>
+    <form method="get" action="/">
+      <input type="hidden" name="catalog" value="true">
+      <label>Поиск по каталогу <input type="search" name="q" th:value="${query}" placeholder="Сервис или метод"></label>
+      <button type="submit">Найти</button>
+      <a href="/?catalog=true">Все сервисы</a>
+    </form>
+    <p th:if="${#arrays.isEmpty(catalogServices)}" th:text="${#strings.isEmpty(query) ? 'В регистре пока нет сервисов.' : 'Совпадений нет.'}"></p>
     <details th:each="entry : ${catalogServices}">
       <summary th:text="${entry.name}"></summary>
       <p><code th:text="${entry.baseUrl}"></code> <span th:text="${entry.description}"></span></p>

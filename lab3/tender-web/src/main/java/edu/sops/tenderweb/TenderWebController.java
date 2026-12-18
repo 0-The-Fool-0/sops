@@ -79,7 +79,8 @@ public class TenderWebController {
     }
 
     @GetMapping("/")
-    public String index(@RequestParam(defaultValue = "false") boolean catalog, Model model) {
+    public String index(@RequestParam(defaultValue = "false") boolean catalog,
+                        @RequestParam(defaultValue = "") String q, Model model) {
         try {
             model.addAttribute("tenders", service.get().uri("/api/tenders").retrieve().body(Object[].class));
         } catch (RestClientException e) {
@@ -88,8 +89,10 @@ public class TenderWebController {
         model.addAttribute("registryUrl", registryUrl);
         model.addAttribute("paymentUrl", paymentUrl);
         if (catalog) {
+            model.addAttribute("query", q.trim());
             try {
-                CatalogService[] services = registry.get().uri("/api/services").retrieve().body(CatalogService[].class);
+                String path = q.isBlank() ? "/api/services" : "/api/services/search?q={q}";
+                CatalogService[] services = registry.get().uri(path, q.trim()).retrieve().body(CatalogService[].class);
                 if (services == null) {
                     model.addAttribute("catalogError", "Регистр вернул пустой ответ.");
                 } else {

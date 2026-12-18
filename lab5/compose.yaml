@@ -1,0 +1,122 @@
+name: sops-lab5
+x-app: &app
+  image: mcr.microsoft.com/dotnet/aspnet:8.0
+  network_mode: service:redis
+  depends_on:
+    postgres: {condition: service_healthy}
+    rabbit: {condition: service_healthy}
+    redis: {condition: service_started}
+  volumes: ["./out:/app:ro"]
+  restart: on-failure:3
+x-env: &env
+  ASPNETCORE_ENVIRONMENT: Development
+  ConnectionStrings__eventbus: amqp://shop:${LAB_PASSWORD}@rabbit:5672
+  DOTNET_PROCESSOR_COUNT: 2
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_PASSWORD: ${LAB_PASSWORD}
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/create.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "postgres"]
+      interval: 3s
+      retries: 30
+  rabbit:
+    image: rabbitmq:3-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: shop
+      RABBITMQ_DEFAULT_PASS: ${LAB_PASSWORD}
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "+S 2:2"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      retries: 30
+  # Общий сетевой адрес приложений позволяет использовать один URL Identity в браузере и контейнерах.
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:15100:15100"
+      - "127.0.0.1:15101:15101"
+      - "127.0.0.1:15102:15102"
+      - "127.0.0.1:15107:15107"
+  identity:
+    <<: *app
+    working_dir: /app/Identity.API
+    command: dotnet Identity.API.dll
+    environment:
+      <<: *env
+      ASPNETCORE_HTTP_PORTS: 15101
+      WebAppClient: http://localhost:15100
+      BasketApiClient: http://localhost:15103
+      OrderingApiClient: http://localhost:15104
+      WebhooksApiClient: http://localhost:15108
+      WebhooksWebClient: http://localhost:15109
+      ConnectionStrings__identitydb: Host=postgres;Username=postgres;Password=${LAB_PASSWORD};Database=identitydb
+  catalog:
+    <<: *app
+    working_dir: /app/Catalog.API
+    command: dotnet Catalog.API.dll
+    environment:
+      <<: *env
+      ASPNETCORE_HTTP_PORTS: 15102
+      ConnectionStrings__catalogdb: Host=postgres;Username=postgres;Password=${LAB_PASSWORD};Database=catalogdb
+  basket:
+    <<: *app
+    working_dir: /app/Basket.API
+    command: dotnet Basket.API.dll
+    environment:
+      <<: *env
+      ASPNETCORE_HTTP_PORTS: 15103
+      Identity__Url: http://localhost:15101
+      ConnectionStrings__redis: 127.0.0.1:6379
+  ordering:
+    <<: *app
+    working_dir: /app/Ordering.API
+    command: dotnet Ordering.API.dll
+    environment:
+      <<: *env
+      ASPNETCORE_HTTP_PORTS: 15104
+      Identity__Url: http://localhost:15101
+      ConnectionStrings__orderingdb: Host=postgres;Username=postgres;Password=${LAB_PASSWORD};Database=orderingdb
+  orders:
+    <<: *app
+    working_dir: /app/OrderProcessor
+    command: dotnet OrderProcessor.dll
+    environment:
+      <<: *env
+      ASPNETCORE_HTTP_PORTS: 15105
+      BackgroundTaskOptions__GracePeriodTime: 0
+      BackgroundTaskOptions__CheckUpdateTime: 5
+      ConnectionStrings__orderingdb: Host=postgres;Username=postgres;Password=${LAB_PASSWORD};Database=orderingdb
+  payments:
+    <<: *app
+    working_dir: /app/PaymentProcessor
+    command: dotnet PaymentProcessor.dll
+    environment:
+      <<: *env
+      ASPNETCORE_HTTP_PORTS: 15106
+      PaymentOptions__PaymentSucceeded: "true"
+  shop:
+    <<: *app
+    working_dir: /app/WebApp
+    command: dotnet WebApp.dll
+    environment:
+      <<: *env
+      ASPNETCORE_HTTP_PORTS: 15100
+      CallBackUrl: http://localhost:15100
+      IdentityUrl: http://localhost:15101
+      services__catalog-api__http__0: http://127.0.0.1:15102
+      services__basket-api__http__0: http://127.0.0.1:15103
+      services__ordering-api__http__0: http://127.0.0.1:15104
+  admin:
+    <<: *app
+    working_dir: /app/Admin
+    command: dotnet Admin.dll
+    environment:
+      ASPNETCORE_HTTP_PORTS: 15107
+      DOTNET_PROCESSOR_COUNT: 2
+volumes:
+  db:

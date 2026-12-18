@@ -1,0 +1,4 @@
+*.class
+*.wbproj
+lib/
+vosk-model-*/

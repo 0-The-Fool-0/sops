@@ -7,16 +7,13 @@
 Нужен .NET 8 SDK. Из этой папки:
 
 ```powershell
+$env:DATABASE_URL="Host=localhost;Port=5432;Database=critters;Username=USER;Password=PASSWORD"
 dotnet restore
 $env:PORT="5080"
 dotnet run
 ```
 
-Служба подключается к удалённому PostgreSQL по `DATABASE_URL` и слушает HTTP/2 plaintext на всех интерфейсах. Задайте строку подключения в текущем PowerShell-сеансе:
-
-```powershell
-$env:DATABASE_URL="postgresql://USER:PASSWORD@DB_HOST:5432/critters?sslmode=require"
-```
+Сервер слушает HTTP/2 на порту 5080. Для браузера запустите [отдельное приложение](../client/Program.cs) командой `dotnet run --project ../client -- --urls http://127.0.0.1:5081`.
 
 Для проверки методов можно использовать grpcurl:
 

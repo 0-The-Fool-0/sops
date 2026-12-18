@@ -1,6 +1,27 @@
 # Подключение к удалённому PostgreSQL
 
-Службы используют ту же БД PostgreSQL `critters`, что и lab1. `DATABASE_URL` задаётся в окружении процесса; пароль не нужно помещать в исходный код или коммитить в репозиторий.
+## Стенд на Render
+
+База `sops-lab2-critters` в регионе Frankfurt работает на PostgreSQL 16. На бесплатном тарифе срок действия заканчивается 13 января 2027 года. В таблице `roster` восстановлены 24 игрока из файла `CRITTERS.accdb`. Контрольные количества по позициям — C 5, D 8, G 3, LW 4, RW 4.
+
+Скрипт `bash lab2/scripts/demo.sh --remote` читает одну строку Npgsql из `~/.config/sops-lab2/database-url` и передаёт её службам через `DATABASE_URL`. Пользователь `lab2_app` может читать таблицу и менять только `birthday`, `birthcity` и `birthstate`. При смене внешнего IP обновите разрешённый адрес в разделе Networking базы на Render. Для одного IPv4 используйте маску /32.
+
+## Резервная копия на Linux
+
+В каталоге `~/.local/share/sops-lab2` хранятся исходный экспорт `roster.csv`, снимок `critters.dump` и закрытый файл настроек `admin.env`. Для сохранения последующих правок выполните
+
+```bash
+(
+  umask 077
+  cd ~/.local/share/sops-lab2 || exit 1
+  source admin.env
+  pg_dump -Fc -O -x -t public.roster -f "critters-$(date +%F-%H%M%S).dump"
+)
+```
+
+Для переноса в новую пустую БД настройте подключение к ней в `psql` и выполните `pg_restore --exit-on-error --no-owner --no-acl -d ИМЯ_НОВОЙ_БД ~/.local/share/sops-lab2/critters.dump`. Роли в снимок не входят. Выдайте пользователю службы права на чтение и изменение трёх полей, затем обновите файл `database-url`. Не публикуйте файлы с паролями.
+
+## Общие настройки
 
 Пример формата:
 
