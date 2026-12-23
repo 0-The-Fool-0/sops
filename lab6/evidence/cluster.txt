@@ -1,0 +1,23 @@
+NAME           STATUS   ROLES                  AGE   VERSION
+sops6-server   Ready    control-plane,master   11m   v1.32.5+k3s1
+sops6-worker   Ready    <none>                 11m   v1.32.5+k3s1
+NAME                        READY   STATUS    RESTARTS   AGE     IP           NODE           NOMINATED NODE   READINESS GATES
+auction-7f8bd99d5d-jw849    1/1     Running   0          37s     10.42.0.16   sops6-server   <none>           <none>
+auction-7f8bd99d5d-wjjts    1/1     Running   0          67s     10.42.1.12   sops6-worker   <none>           <none>
+auction-7f8bd99d5d-xpwxx    1/1     Running   0          67s     10.42.1.13   sops6-worker   <none>           <none>
+auction-7f8bd99d5d-zgvxb    1/1     Running   0          117s    10.42.0.14   sops6-server   <none>           <none>
+journal-546bf6f57f-4d67m    1/1     Running   0          116s    10.42.1.11   sops6-worker   <none>           <none>
+postgres-599ff658ff-km85r   1/1     Running   0          8m53s   10.42.1.4    sops6-worker   <none>           <none>
+redis-6988854c8c-c4zsp      1/1     Running   0          8m53s   10.42.1.5    sops6-worker   <none>           <none>
+web-5cdb6896f5-b58mk        1/1     Running   0          117s    10.42.0.15   sops6-server   <none>           <none>
+NAME     STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+pg       Bound    pvc-090f58ed-240a-4fbe-984c-97e71e8f9254   1Gi        RWO            local-path     <unset>                 8m53s
+stream   Bound    pvc-106e3cb9-abf5-416d-b202-23d3c5398cb8   256Mi      RWO            local-path     <unset>                 8m53s
+NAME       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
+auction    ClusterIP   10.43.247.105   <none>        8080/TCP         8m15s
+journal    ClusterIP   10.43.105.131   <none>        8080/TCP         8m15s
+postgres   ClusterIP   10.43.251.119   <none>        5432/TCP         8m54s
+redis      ClusterIP   10.43.67.150    <none>        6379/TCP         8m54s
+web        NodePort    10.43.68.80     <none>        8080:30080/TCP   8m15s
+NAME      REFERENCE            TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+auction   Deployment/auction   cpu: 112%/70%   1         4         4          6m24s

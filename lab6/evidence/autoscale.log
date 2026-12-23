@@ -1,0 +1,127 @@
+horizontalpodautoscaler.autoscaling/auction unchanged
+deployment "metrics-server" successfully rolled out
+Ожидаю исходного состояния с одной репликой
+2026-12-23T00:19:13+03:00
+NAME      REFERENCE            TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+auction   Deployment/auction   cpu: <unknown>/70%   1         4         1          4m31s
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+auction   1/1     1            1           6m22s
+Запускаю 32 клиента на 105 секунд
+2026-12-23T00:19:23+03:00
+NAME      REFERENCE            TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+auction   Deployment/auction   cpu: <unknown>/70%   1         4         1          4m41s
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+auction   1/1     1            1           6m33s
+2026-12-23T00:19:34+03:00
+NAME      REFERENCE            TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+auction   Deployment/auction   cpu: <unknown>/70%   1         4         1          4m52s
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+auction   1/1     1            1           6m43s
+2026-12-23T00:19:45+03:00
+NAME      REFERENCE            TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+auction   Deployment/auction   cpu: <unknown>/70%   1         4         1          5m3s
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+auction   1/1     1            1           6m54s
+2026-12-23T00:19:55+03:00
+NAME      REFERENCE            TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+auction   Deployment/auction   cpu: <unknown>/70%   1         4         1          5m14s
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+auction   1/1     1            1           7m5s
+2026-12-23T00:20:06+03:00
+NAME      REFERENCE            TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+auction   Deployment/auction   cpu: 143%/70%   1         4         1          5m24s
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+auction   3/3     3            3           7m16s
+2026-12-23T00:20:17+03:00
+NAME      REFERENCE            TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+auction   Deployment/auction   cpu: 142%/70%   1         4         3          5m35s
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+auction   3/3     3            3           7m26s
+2026-12-23T00:20:28+03:00
+NAME      REFERENCE            TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+auction   Deployment/auction   cpu: 122%/70%   1         4         3          5m46s
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+auction   3/4     4            3           7m37s
+2026-12-23T00:20:38+03:00
+NAME      REFERENCE            TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+auction   Deployment/auction   cpu: 122%/70%   1         4         3          5m57s
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+auction   4/4     4            4           7m48s
+2026-12-23T00:20:49+03:00
+NAME      REFERENCE            TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+auction   Deployment/auction   cpu: 111%/70%   1         4         4          6m7s
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+auction   4/4     4            4           7m59s
+2026-12-23T00:21:00+03:00
+NAME      REFERENCE            TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+auction   Deployment/auction   cpu: 112%/70%   1         4         4          6m18s
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+auction   4/4     4            4           8m9s
+{
+  "start": "2026-12-23T00:19:13.586126187+03:00",
+  "clients": 32,
+  "seconds": 105.188756828,
+  "ok": 46008,
+  "errors": 0,
+  "rps": 437.38514825524794,
+  "p50_ms": 7.126448,
+  "p95_ms": 284.863715,
+  "replicas": {
+    "auction-7f8bd99d5d-jw849": 5587,
+    "auction-7f8bd99d5d-wjjts": 10569,
+    "auction-7f8bd99d5d-xpwxx": 10304,
+    "auction-7f8bd99d5d-zgvxb": 19548
+  }
+}
+Нагрузка снята. Ожидаю возврата к одной реплике
+2026-12-23T00:21:01+03:00
+NAME      REFERENCE            TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+auction   Deployment/auction   cpu: 112%/70%   1         4         4          6m19s
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+auction   4/4     4            4           8m10s
+2026-12-23T00:21:11+03:00
+NAME      REFERENCE            TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+auction   Deployment/auction   cpu: 112%/70%   1         4         4          6m30s
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+auction   4/4     4            4           8m21s
+2026-12-23T00:21:22+03:00
+NAME      REFERENCE            TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+auction   Deployment/auction   cpu: 112%/70%   1         4         4          6m40s
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+auction   4/4     4            4           8m32s
+2026-12-23T00:21:33+03:00
+NAME      REFERENCE            TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+auction   Deployment/auction   cpu: 69%/70%   1         4         4          6m51s
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+auction   4/4     4            4           8m42s
+2026-12-23T00:21:44+03:00
+NAME      REFERENCE            TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+auction   Deployment/auction   cpu: 4%/70%   1         4         4          7m2s
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+auction   4/4     4            4           8m53s
+2026-12-23T00:21:54+03:00
+NAME      REFERENCE            TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+auction   Deployment/auction   cpu: 4%/70%   1         4         4          7m13s
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+auction   4/4     4            4           9m4s
+2026-12-23T00:22:05+03:00
+NAME      REFERENCE            TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+auction   Deployment/auction   cpu: 4%/70%   1         4         4          7m23s
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+auction   4/4     4            4           9m15s
+2026-12-23T00:22:16+03:00
+NAME      REFERENCE            TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+auction   Deployment/auction   cpu: 4%/70%   1         4         4          7m34s
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+auction   1/1     1            1           9m25s
+2026-12-23T00:22:27+03:00
+NAME      REFERENCE            TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+auction   Deployment/auction   cpu: 4%/70%   1         4         4          7m45s
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+auction   1/1     1            1           9m36s
+2026-12-23T00:22:38+03:00
+NAME      REFERENCE            TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+auction   Deployment/auction   cpu: 4%/70%   1         4         1          7m56s
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+auction   1/1     1            1           9m47s
+Максимум готовых реплик: 4. После снятия нагрузки: 1

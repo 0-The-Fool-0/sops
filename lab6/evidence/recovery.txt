@@ -1,0 +1,8 @@
+Лот № 8. До отключения Redis: ["LotCreated"]
+{
+  "price": 120,
+  "leader": "Ольга",
+  "bids": 1
+}
+При отключённом Redis. В outbox: 2, журнал: ["LotCreated"]
+После запуска Redis. В outbox: 0, журнал: ["LotCreated","BidPlaced","LotClosed"]

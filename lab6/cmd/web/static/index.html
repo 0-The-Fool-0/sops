@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Молоток — электронные аукционы</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:,">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+  <symbol id="gavel" viewBox="0 0 24 24"><path d="M3 21h10M7 9l7-7 5 5-7 7zM5 8l8 8m0-15 7 7m-5 3 7 7-2 2-7-7"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M4 12h16M4 12l7-7m-7 7 7 7"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V4c6-4 8 4 15 0v11c-7 4-9-4-15 0"/></symbol>
+  <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+</svg>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="/"><span><svg><use href="#gavel"/></svg></span>Молоток</a>
+    <nav>
+      <button id="auctionsTab" class="current">Аукционы</button>
+      <button id="eventsTab">Журнал событий</button>
+    </nav>
+    <button id="profile" aria-label="Сменить имя участника"><span class="avatar"></span><strong></strong><svg><use href="#down"/></svg></button>
+  </div>
+</header>
+<main class="wrap">
+  <div id="warning" role="alert" hidden></div>
+  <section id="auctions">
+    <div class="heading"><h1>Аукционы</h1><button class="primary" id="newLot"><svg><use href="#plus"/></svg>Создать лот</button></div>
+    <div class="layout">
+      <aside>
+        <div class="filters">
+          <button id="openFilter" class="on">Активные <span></span></button>
+          <button id="closedFilter">Завершённые <span></span></button>
+        </div>
+        <div id="lots"></div>
+      </aside>
+      <div id="detail" hidden>
+        <button id="return"><svg><use href="#back"/></svg>К списку лотов</button>
+        <article class="panel">
+          <div class="product">
+            <div id="art"><img alt=""><span id="lotId"></span></div>
+            <div class="data">
+              <div class="status"><span id="state"></span><span class="time"><svg><use href="#clock"/></svg><span id="timer"></span></span></div>
+              <h2 id="title"></h2>
+              <p id="description"></p>
+              <div class="priceInfo">
+                <div><small id="priceLabel"></small><b id="amount"></b></div>
+                <div><small id="leaderLabel"></small><b id="leader"></b></div>
+              </div>
+            </div>
+          </div>
+          <form id="bidForm">
+            <div class="line"><label for="bid">Ваша ставка</label><span id="step"></span></div>
+            <div class="actions">
+              <div class="input">
+                <button type="button" id="minus" aria-label="Уменьшить ставку">−</button>
+                <input type="number" id="bid" aria-label="Сумма в BYN" max="1000000000" required>
+                <span>BYN</span>
+                <button type="button" id="more" aria-label="Увеличить ставку">+</button>
+              </div>
+              <button class="primary" id="place"><svg><use href="#gavel"/></svg>Сделать ставку</button>
+            </div>
+          </form>
+          <p id="result" hidden></p>
+        </article>
+        <div class="panel history">
+          <div class="line"><h3>История ставок <span id="total"></span></h3><button id="finish"><svg><use href="#flag"/></svg>Завершить торги</button></div>
+          <div id="history"></div>
+        </div>
+      </div>
+      <div class="panel empty" id="empty">Загрузка лотов…</div>
+    </div>
+  </section>
+  <section id="journal" hidden>
+    <div class="heading"><h1>Журнал событий</h1><span class="muted">Последние 100 событий</span></div>
+    <div class="panel" id="events"></div>
+  </section>
+</main>
+<dialog id="create">
+  <form id="createForm">
+    <div class="line"><h2>Новый лот</h2><button type="button" class="close" aria-label="Отмена"><svg><use href="#cross"/></svg></button></div>
+    <label>Название<input name="title" required maxlength="80" placeholder="Например, виниловая пластинка"></label>
+    <label>Описание<textarea name="description" maxlength="320" rows="2" placeholder="Состояние и комплектация"></textarea></label>
+    <fieldset><legend>Иллюстрация</legend><div id="artOptions"></div></fieldset>
+    <div class="pair">
+      <label>Старт, BYN<input type="number" name="starting" min="1" max="999999999" value="100" required></label>
+      <label>Шаг, BYN<input type="number" name="step" min="1" max="999999999" value="10" required></label>
+    </div>
+    <label>Длительность торгов<select name="seconds">
+      <option value="30">30 секунд</option><option value="60">1 минута</option><option value="300">5 минут</option>
+      <option value="3600" selected>1 час</option><option value="86400">1 день</option><option value="604800">7 дней</option>
+    </select></label>
+    <button class="primary">Открыть торги</button>
+  </form>
+</dialog>
+<dialog id="person">
+  <form id="personForm">
+    <div class="line"><h2>Имя участника</h2><button type="button" class="close" aria-label="Отмена"><svg><use href="#cross"/></svg></button></div>
+    <label>Имя для новых ставок<input id="name" maxlength="40" required></label>
+    <p>Учебный режим. Можно сменить имя, чтобы показать торги от лица разных участников.</p>
+    <button class="primary">Сохранить</button>
+  </form>
+</dialog>
+<dialog id="confirm">
+  <form id="closeForm">
+    <h2>Завершить торги?</h2><p id="prompt"></p>
+    <div class="pair"><button type="button" class="close secondary">Отмена</button><button class="primary">Завершить</button></div>
+  </form>
+</dialog>
+<div id="notice" role="status" hidden></div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+name: sops6-cluster
+x-node: &node
+  image: rancher/k3s:v1.32.5-k3s1
+  privileged: true
+  tmpfs: [/run, /var/run]
+  environment:
+    K3S_TOKEN: ${K3S_TOKEN:?run cluster.sh}
+services:
+  server:
+    <<: *node
+    hostname: sops6-server
+    command: server --disable=traefik,servicelb
+    volumes: [server-identity:/etc/rancher/node, server:/var/lib/rancher/k3s, server-kubelet:/var/lib/kubelet]
+    ports: ["127.0.0.1:15601:30080"]
+  worker:
+    <<: *node
+    hostname: sops6-worker
+    command: agent --server https://server:6443
+    volumes: [worker-identity:/etc/rancher/node, worker:/var/lib/rancher/k3s, worker-kubelet:/var/lib/kubelet]
+    depends_on: [server]
+volumes:
+  server-identity:
+  worker-identity:
+  server:
+  worker:
+  server-kubelet:
+  worker-kubelet:

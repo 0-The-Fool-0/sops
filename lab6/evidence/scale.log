@@ -1,0 +1,128 @@
+Лотов в каталоге: 6
+NAME           STATUS   ROLES                  AGE     VERSION
+sops6-server   Ready    control-plane,master   3m54s   v1.32.5+k3s1
+sops6-worker   Ready    <none>                 3m48s   v1.32.5+k3s1
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+auction   1/1     1            1           22s
+horizontalpodautoscaler.autoscaling "auction" deleted
+deployment.apps/auction scaled
+deployment "auction" successfully rolled out
+NAME                       READY   STATUS    RESTARTS   AGE   IP          NODE           NOMINATED NODE   READINESS GATES
+auction-7cbf9445bd-gx95p   1/1     Running   0          22s   10.42.1.8   sops6-worker   <none>           <none>
+Реплик 1, опыт 1
+{
+  "start": "2026-12-23T00:13:20.842904582+03:00",
+  "clients": 32,
+  "seconds": 12.19177459,
+  "ok": 2347,
+  "errors": 0,
+  "rps": 192.5068399743109,
+  "p50_ms": 126.372887,
+  "p95_ms": 394.881448,
+  "replicas": {
+    "auction-7cbf9445bd-gx95p": 2347
+  }
+}
+Реплик 1, опыт 2
+{
+  "start": "2026-12-23T00:13:33.046031702+03:00",
+  "clients": 32,
+  "seconds": 12.312546674,
+  "ok": 2414,
+  "errors": 0,
+  "rps": 196.0601704842723,
+  "p50_ms": 170.974074,
+  "p95_ms": 326.019104,
+  "replicas": {
+    "auction-7cbf9445bd-gx95p": 2414
+  }
+}
+Реплик 1, опыт 3
+{
+  "start": "2026-12-23T00:13:45.371305654+03:00",
+  "clients": 32,
+  "seconds": 12.291118074,
+  "ok": 2485,
+  "errors": 0,
+  "rps": 202.17851500886982,
+  "p50_ms": 124.437465,
+  "p95_ms": 323.551076,
+  "replicas": {
+    "auction-7cbf9445bd-gx95p": 2485
+  }
+}
+deployment.apps/auction scaled
+Waiting for deployment "auction" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "auction" rollout to finish: 2 of 3 updated replicas are available...
+deployment "auction" successfully rolled out
+NAME                       READY   STATUS    RESTARTS   AGE   IP           NODE           NOMINATED NODE   READINESS GATES
+auction-7cbf9445bd-b7rds   1/1     Running   0          2s    10.42.0.11   sops6-server   <none>           <none>
+auction-7cbf9445bd-gx95p   1/1     Running   0          67s   10.42.1.8    sops6-worker   <none>           <none>
+auction-7cbf9445bd-hpnbv   1/1     Running   0          2s    10.42.0.10   sops6-server   <none>           <none>
+Реплик 3, опыт 1
+{
+  "start": "2026-12-23T00:14:05.733093417+03:00",
+  "clients": 32,
+  "seconds": 12.206997488,
+  "ok": 6024,
+  "errors": 0,
+  "rps": 493.4874448792055,
+  "p50_ms": 5.445411,
+  "p95_ms": 273.985175,
+  "replicas": {
+    "auction-7cbf9445bd-b7rds": 2017,
+    "auction-7cbf9445bd-gx95p": 1957,
+    "auction-7cbf9445bd-hpnbv": 2050
+  }
+}
+Реплик 3, опыт 2
+{
+  "start": "2026-12-23T00:14:17.953197954+03:00",
+  "clients": 32,
+  "seconds": 12.169687605,
+  "ok": 5952,
+  "errors": 0,
+  "rps": 489.0840416934433,
+  "p50_ms": 5.839474,
+  "p95_ms": 280.439505,
+  "replicas": {
+    "auction-7cbf9445bd-b7rds": 2007,
+    "auction-7cbf9445bd-gx95p": 1967,
+    "auction-7cbf9445bd-hpnbv": 1978
+  }
+}
+Реплик 3, опыт 3
+{
+  "start": "2026-12-23T00:14:30.132890956+03:00",
+  "clients": 32,
+  "seconds": 12.204223703,
+  "ok": 5889,
+  "errors": 0,
+  "rps": 482.5378609335378,
+  "p50_ms": 11.403349,
+  "p95_ms": 271.610066,
+  "replicas": {
+    "auction-7cbf9445bd-b7rds": 1937,
+    "auction-7cbf9445bd-gx95p": 2023,
+    "auction-7cbf9445bd-hpnbv": 1929
+  }
+}
+{
+  "series": [
+    {
+      "pods": 1,
+      "mean_rps": 196.91517515581768,
+      "mean_p95_ms": 348.1505426666667,
+      "errors": 0
+    },
+    {
+      "pods": 3,
+      "mean_rps": 488.3697825020622,
+      "mean_p95_ms": 275.34491533333335,
+      "errors": 0
+    }
+  ],
+  "speedup": 2.480102318755365
+}
+deployment.apps/auction scaled
+horizontalpodautoscaler.autoscaling/auction created

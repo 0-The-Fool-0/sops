@@ -1,0 +1,55 @@
+name: sops6
+x-backend: &backend
+  environment:
+    DATABASE_URL: postgres://auction:${POSTGRES_PASSWORD:?run demo.sh}@postgres:5432/auction?sslmode=disable&connect_timeout=3
+    REDIS_ADDR: redis:6379
+  depends_on:
+    postgres: {condition: service_healthy}
+    redis: {condition: service_healthy}
+  restart: on-failure
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: auction
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, auction]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "always"]
+    volumes: [stream:/data]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  auction:
+    <<: *backend
+    image: sops6-auction:local
+    build:
+      context: .
+      args: {SERVICE: auction}
+  journal:
+    <<: *backend
+    image: sops6-journal:local
+    build:
+      context: .
+      args: {SERVICE: journal}
+  web:
+    image: sops6-web:local
+    build:
+      context: .
+      args: {SERVICE: web}
+    environment:
+      AUCTION_URL: http://auction:8080
+      JOURNAL_URL: http://journal:8080
+    depends_on: [auction, journal]
+    ports: ["127.0.0.1:15600:8080"]
+volumes:
+  pg:
+  stream:

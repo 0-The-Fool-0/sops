@@ -1,0 +1,6 @@
+*
+!out/
+out/*
+!out/auction
+!out/journal
+!out/web

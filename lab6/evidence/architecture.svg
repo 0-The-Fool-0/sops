@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1030 392" width="1030" height="392">
+ <defs>
+  <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l10 5-10 5z" fill="#475d57"/></marker>
+  <marker id="async" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l10 5-10 5z" fill="#007258"/></marker>
+  <style>text{font:20px "Liberation Sans",Arial,sans-serif;text-anchor:middle;fill:#283b36}.name{font-weight:bold;font-size:23px}.event{fill:#007258;font-weight:bold}.small{font-size:18px}</style>
+ </defs>
+ <rect width="1030" height="392" fill="white"/>
+ <g stroke="#475d57" fill="none" stroke-width="2.5" marker-end="url(#tip)">
+  <path d="M148 195H232"/><path d="M325 148V60H500"/><path d="M325 242V330H500"/>
+  <path d="M716 60H794"/><path d="M716 330H794"/>
+ </g>
+ <g fill="none" stroke="#007258" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#async)">
+  <path d="M608 108V164"/><path d="M608 226V282"/>
+ </g>
+ <g fill="#f2f5f4" stroke="#7b918a" stroke-width="1.5">
+  <rect x="6" y="148" width="142" height="94" rx="12"/>
+  <rect x="233" y="148" width="184" height="94" rx="12"/>
+  <rect x="501" y="13" width="215" height="95" rx="12"/>
+  <rect x="501" y="283" width="215" height="95" rx="12"/>
+  <rect x="795" y="13" width="226" height="365" rx="12"/>
+ </g>
+ <rect x="487" y="165" width="242" height="61" rx="12" fill="#e0f4eb" stroke="#137357" stroke-width="2"/>
+ <text x="77" y="202" class="name">Браузер</text>
+ <text x="190" y="181">HTTP</text><text x="325" y="187" class="name">web</text><text x="325" y="216">Шлюз и сайт</text>
+ <text x="405" y="45">HTTP /api/lots</text>
+ <text x="608" y="52" class="name">auction</text><text x="608" y="81">Торги, 1–4 копии</text>
+ <text x="405" y="361">HTTP /api/events</text>
+ <text x="608" y="202" class="event">Redis Streams</text>
+ <text x="659" y="143" class="event small">XADD</text>
+ <text x="698" y="260" class="event small">XREADGROUP</text>
+ <text x="755" y="48">SQL</text><text x="755" y="318">SQL</text>
+ <text x="608" y="323" class="name">journal</text><text x="608" y="352">Журнал событий</text>
+ <text x="908" y="52" class="name">Данные торгов</text><text x="908" y="81">lots, bids, outbox</text>
+ <path d="M812 121h192M812 270h192" stroke="#99aaa5"/>
+ <text x="908" y="185" class="name">PostgreSQL</text><text x="908" y="213">Общая база</text>
+ <text x="908" y="323" class="name">История</text><text x="908" y="352">journal</text>
+</svg>
